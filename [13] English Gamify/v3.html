@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gamified English Speaking</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(120deg, #e3f2fd, #bbdefb);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+    header {
+      background: #2196f3;
+      color: white;
+      width: 100%;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    main {
+      max-width: 600px;
+      padding: 2rem;
+      width: 100%;
+      text-align: center;
+    }
+    .prompt {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+    button {
+      background: #2196f3;
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #1976d2;
+    }
+    #result {
+      margin-top: 1rem;
+      background: #fff;
+      padding: 1rem;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      min-height: 60px;
+    }
+    .progress-container {
+      margin-top: 1rem;
+      background: #ccc;
+      height: 20px;
+      width: 100%;
+      border-radius: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #4caf50;
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+    .scoreboard {
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    .feedback {
+      margin-top: 1rem;
+      font-style: italic;
+      color: #444;
+    }
+    .tag {
+      display: inline-block;
+      background: #ff9800;
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Speak & Level Up</h1>
+    <p>Practice English, earn points, grow fluency!</p>
+  </header>
+
+  <main>
+    <div class="prompt" id="prompt">🎤 Click start for your prompt</div>
+    <div id="levelTag" class="tag">Level: A1</div>
+    <button onclick="startGame()">Start Speaking</button>
+    
+    <div id="result"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="scoreboard" id="score">Score: 0</div>
+    <div class="scoreboard" id="level">Level: 1</div>
+    <div class="scoreboard" id="streak">Streak: 0 🔥</div>
+  </main>
+
+  <script>
+    const prompts = [
+      { text: "What is your name and where are you from?", level: "A1" },
+      { text: "Describe your daily routine.", level: "A2" },
+      { text: "What are your goals for this year?", level: "B1" },
+      { text: "Explain how to cook your favorite meal.", level: "B2" },
+      { text: "Discuss the pros and cons of social media.", level: "C1" },
+      { text: "What challenges face modern education systems?", level: "C2" }
+    ];
+
+    let score = parseInt(localStorage.getItem('score')) || 0;
+    let level = parseInt(localStorage.getItem('level')) || 1;
+    let streak = parseInt(localStorage.getItem('streak')) || 0;
+    let lastPlayed = localStorage.getItem('lastPlayed') || "";
+
+    document.getElementById('score').textContent = `Score: ${score}`;
+    document.getElementById('level').textContent = `Level: ${level}`;
+    document.getElementById('streak').textContent = `Streak: ${streak} 🔥`;
+    updateProgress();
+
+    function startGame() {
+      const { text, level } = prompts[Math.floor(Math.random() * prompts.length)];
+      document.getElementById('prompt').textContent = text;
+      document.getElementById('levelTag').textContent = `Level: ${level}`;
+      recognizeSpeech();
+    }
+
+    function recognizeSpeech() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Sorry, your browser doesn't support speech recognition.");
+        return;
+      }
+
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.start();
+      document.getElementById('result').textContent = "Listening... 🎙️";
+      document.getElementById('feedback').textContent = "";
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('result').innerHTML = `<strong>You said:</strong> ${transcript}`;
+        processResponse(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        document.getElementById('result').textContent = "Error: " + event.error;
+      };
+    }
+
+    function processResponse(transcript) {
+      const words = transcript.trim().split(/\s+/);
+      const wordCount = words.length;
+      const uniqueWords = new Set(words.map(w => w.toLowerCase())).size;
+      let points = wordCount + Math.floor(uniqueWords / 2);
+
+      if (wordCount > 20) points += 10;
+
+      let feedback = "Good job!";
+      if (wordCount > 30) feedback = "Great fluency! 🎉";
+      else if (wordCount < 10) feedback = "Try to speak a bit more.";
+
+      document.getElementById('feedback').textContent = feedback;
+
+      score += points;
+      document.getElementById('score').textContent = `Score: ${score}`;
+      localStorage.setItem('score', score);
+
+      updateLevel();
+      updateProgress();
+      updateStreak();
+    }
+
+    function updateLevel() {
+      const newLevel = Math.floor(score / 100) + 1;
+      if (newLevel > level) {
+        level = newLevel;
+        document.getElementById('level').textContent = `Level: ${level}`;
+        localStorage.setItem('level', level);
+      }
+    }
+
+    function updateProgress() {
+      const percent = (score % 100);
+      document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    function updateStreak() {
+      const today = new Date().toDateString();
+      if (lastPlayed !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (lastPlayed === yesterday) {
+          streak += 1;
+        } else {
+          streak = 1;
+        }
+        localStorage.setItem('streak', streak);
+        localStorage.setItem('lastPlayed', today);
+        document.getElementById('streak').textContent = `Streak: ${streak} 🔥`;
+      }
+    }
+  </script>
+
+</body>
+</html>

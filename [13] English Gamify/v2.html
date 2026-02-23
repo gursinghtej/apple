@@ -1,0 +1,267 @@
+<!-- 
+
+1> Levels & Progression
+
+2> Streak System (Daily practice = bonus points)
+
+3> LocalStorage – so scores persist across sessions
+
+4> AI-Like Feedback (basic version based on your response length and vocabulary diversity)
+
+5> Responsive progress bar + leveling up animation
+
+
+
+
+
+
+-->>
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gamify English Speaking</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #f4f9ff, #d7e9ff);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: #4a90e2;
+      width: 100%;
+      padding: 1rem;
+      text-align: center;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    main {
+      max-width: 600px;
+      padding: 2rem;
+      width: 100%;
+      text-align: center;
+    }
+
+    .prompt {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      background-color: #4a90e2;
+      border: none;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #357ab8;
+    }
+
+    #result {
+      margin-top: 1rem;
+      padding: 1rem;
+      background-color: #fff;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      min-height: 50px;
+    }
+
+    .score, .level, .streak {
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      color: #555;
+      font-style: italic;
+    }
+
+    .progress-container {
+      background-color: #ddd;
+      border-radius: 25px;
+      margin: 1rem 0;
+      width: 100%;
+      height: 20px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 25px;
+      background-color: #4caf50;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .level-up {
+      animation: pop 0.5s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Speak & Level Up</h1>
+    <p>Gamify your English speaking journey 🎮🎤</p>
+  </header>
+
+  <main>
+    <div class="prompt" id="prompt">Click "Start" for your speaking challenge!</div>
+    <button onclick="startGame()">🎤 Start Speaking</button>
+
+    <div id="result"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="level" id="level">Level: 1</div>
+    <div class="score" id="score">Score: 0</div>
+    <div class="streak" id="streak">Daily Streak: 0 🔥</div>
+  </main>
+
+  <script>
+    const prompts = [
+      "Describe your dream vacation.",
+      "What are your goals for this year?",
+      "Talk about your favorite movie.",
+      "Explain how to cook your favorite dish.",
+      "Describe your daily routine.",
+      "What would you do if you won a million dollars?",
+      "Tell me about your best friend.",
+      "What's a book that changed your life?",
+      "If you could meet anyone, who would it be?",
+      "Describe your ideal job.",
+      "Talk about your childhood memories.",
+      "What does success mean to you?",
+      "Explain a recent challenge you faced.",
+      "What makes you happy?"
+    ];
+
+    let score = parseInt(localStorage.getItem('score')) || 0;
+    let level = parseInt(localStorage.getItem('level')) || 1;
+    let streak = parseInt(localStorage.getItem('streak')) || 0;
+    let lastPlayed = localStorage.getItem('lastPlayed') || null;
+
+    document.getElementById('score').textContent = `Score: ${score}`;
+    document.getElementById('level').textContent = `Level: ${level}`;
+    document.getElementById('streak').textContent = `Daily Streak: ${streak} 🔥`;
+    updateProgress();
+
+    function startGame() {
+      const prompt = prompts[Math.floor(Math.random() * prompts.length)];
+      document.getElementById('prompt').textContent = prompt;
+      recognizeSpeech();
+    }
+
+    function recognizeSpeech() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Speech Recognition not supported in this browser.");
+        return;
+      }
+
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.start();
+      document.getElementById('result').textContent = "Listening... 🎙️";
+      document.getElementById('feedback').textContent = "";
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('result').innerHTML = `<strong>You said:</strong> ${transcript}`;
+        updateScore(transcript);
+      };
+
+      recognition.onerror = function(event) {
+        document.getElementById('result').textContent = 'Error: ' + event.error;
+      };
+    }
+
+    function updateScore(transcript) {
+      const words = transcript.trim().split(/\s+/);
+      const wordCount = words.length;
+      const uniqueWords = new Set(words.map(w => w.toLowerCase())).size;
+
+      let points = wordCount + Math.floor(uniqueWords / 2);
+      if (wordCount > 20) points += 10;
+
+      // Simulate feedback
+      let feedbackMsg = "Nice effort!";
+      if (wordCount > 30 && uniqueWords > 20) feedbackMsg = "Excellent fluency! 🎉";
+      else if (wordCount > 15) feedbackMsg = "Good explanation!";
+      else feedbackMsg = "Try to speak more next time.";
+
+      document.getElementById('feedback').textContent = feedbackMsg;
+
+      score += points;
+      localStorage.setItem('score', score);
+      document.getElementById('score').textContent = `Score: ${score}`;
+
+      updateProgress();
+      checkLevelUp();
+      updateStreak();
+    }
+
+    function updateProgress() {
+      const progress = (score % 100) + 1;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+
+    function checkLevelUp() {
+      const currentLevel = Math.floor(score / 100) + 1;
+      if (currentLevel > level) {
+        level = currentLevel;
+        localStorage.setItem('level', level);
+        document.getElementById('level').textContent = `Level: ${level}`;
+        document.getElementById('level').classList.add('level-up');
+        setTimeout(() => document.getElementById('level').classList.remove('level-up'), 1000);
+      }
+    }
+
+    function updateStreak() {
+      const today = new Date().toDateString();
+      if (lastPlayed !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (lastPlayed === yesterday) {
+          streak += 1;
+        } else {
+          streak = 1;
+        }
+        localStorage.setItem('lastPlayed', today);
+        localStorage.setItem('streak', streak);
+        document.getElementById('streak').textContent = `Daily Streak: ${streak} 🔥`;
+      }
+    }
+  </script>
+
+</body>
+</html>
+

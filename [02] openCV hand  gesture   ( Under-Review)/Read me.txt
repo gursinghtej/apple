@@ -1,0 +1,8 @@
+Created July 4, 2025
+
+
+
+installed libraries like opencv-python , etc
+
+
+not getting result 

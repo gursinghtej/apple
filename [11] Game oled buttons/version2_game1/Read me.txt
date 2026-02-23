@@ -1,0 +1,27 @@
+Player: A 4x4 pixel square at the bottom of the screen, movable to three positions (left, center, right) using the buttons.
+Obstacles: Randomly generated blocks fall from the top of the screen.
+Objective: Avoid collisions with obstacles to increase the score.
+Display: Shows the score and game over message when a collision occurs.
+Buttons:
+Left (D33): Move player to the left position.
+Center (D26): Move player to the center position.
+Right (D12): Move player to the right position.
+
+
+
+
+Changes in Detail
+Display Rotation: Use U8G2_R2 in the U8g2 constructor to rotate the display 180 degrees, flipping top and bottom.
+Buzzer Sounds:
+Short beep (100ms, 1000Hz) when the player moves (left, center, right).
+Longer beep (200ms, 1200Hz) when an obstacle is dodged (score increases).
+Distinct game over sound (three descending tones) when the player collides with an obstacle.
+Center Button:
+At startup, the game shows a "Press OK to Start" message, waiting for the center button (D26) press.
+After game over, the screen shows "Game Over" with "Press OK to Restart," and pressing the center button resets the game.
+Game Logic: Adjust coordinates for the rotated display (Y-axis inverted) to ensure the player stays at the "bottom" (now physically at the top due to rotation) and obstacles fall from the "top" (now physically at the bottom).
+Hardware Notes
+OLED: SH1106 128x64, connected via I2C (SDA to pin 21, SCL to pin 22, VCC to 3.3V, GND to GND).
+Buttons: Left (D33), Center (D26), Right (D12), with internal pull-ups.
+Buzzer: Connected to D15 (active buzzer or passive buzzer with tone control; code assumes a passive buzzer for frequency control).
+Library: Uses U8g2lib.h for the OLED.

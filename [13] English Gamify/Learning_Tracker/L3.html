@@ -1,0 +1,263 @@
+<!--   GOOD
+
+✅ Multiple subjects
+
+
+-->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Subject Study Tracker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 95%;
+      max-width: 900px;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    h1 { text-align: center; color: #0d6efd; }
+    label { font-weight: bold; color: #333; margin-top: 10px; }
+    input, textarea, select, button {
+      font-size: 1rem;
+      padding: 10px;
+      border-radius: 6px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    input, textarea, select {
+      border: 2px solid #ccc;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #0d6efd;
+    }
+    button {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #084bcc;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+    }
+    .flex-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .timer span {
+      font-weight: bold;
+      color: #0d6efd;
+    }
+    .focus-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .focus-toggle input {
+      transform: scale(1.2);
+    }
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #888;
+    }
+    body.focus-mode {
+      background: #111;
+      color: #eee;
+    }
+    body.focus-mode .container {
+      background: #1e1e1e;
+    }
+    body.focus-mode input, body.focus-mode textarea, body.focus-mode select {
+      background: #121212;
+      color: #eee;
+      border-color: #444;
+    }
+    body.focus-mode button {
+      background: #0d6efd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Study Dashboard</h1>
+
+    <label for="subjectSelect">Choose Subject:</label>
+    <select id="subjectSelect">
+      <option value="math">Math</option>
+      <option value="physics">Physics</option>
+      <option value="chemistry">Chemistry</option>
+      <option value="history">History</option>
+    </select>
+
+    <label for="videoURL">YouTube Video URL:</label>
+    <input type="text" id="videoURL" placeholder="https://www.youtube.com/watch?v=...">
+    <button id="loadVideoBtn">Load Video</button>
+
+    <iframe id="videoFrame" src="" allowfullscreen></iframe>
+
+    <label for="notes">Lecture Notes:</label>
+    <textarea id="notes" placeholder="Write your notes here..."></textarea>
+
+    <div class="flex-row">
+      <div class="timer">
+        <span id="timerDisplay">00:00:00</span>
+        <button id="startTimerBtn">Start</button>
+        <button id="pauseTimerBtn">Pause</button>
+        <button id="resetTimerBtn">Reset</button>
+      </div>
+      <label class="focus-toggle">
+        <input type="checkbox" id="focusModeToggle" />
+        Focus Mode
+      </label>
+    </div>
+  </div>
+
+  <footer>Subject-specific data saved in your browser. You’re in control.</footer>
+
+<script>
+  const subjectSelect = document.getElementById('subjectSelect');
+  const videoURLInput = document.getElementById('videoURL');
+  const videoFrame = document.getElementById('videoFrame');
+  const notesEl = document.getElementById('notes');
+  const loadVideoBtn = document.getElementById('loadVideoBtn');
+
+  const startTimerBtn = document.getElementById('startTimerBtn');
+  const pauseTimerBtn = document.getElementById('pauseTimerBtn');
+  const resetTimerBtn = document.getElementById('resetTimerBtn');
+  const timerDisplay = document.getElementById('timerDisplay');
+
+  const focusToggle = document.getElementById('focusModeToggle');
+
+  let timerSeconds = 0;
+  let timerInterval = null;
+
+  function getStorageKey(key) {
+    const subject = subjectSelect.value;
+    return `study_${subject}_${key}`;
+  }
+
+  function getEmbedURL(url) {
+    try {
+      const u = new URL(url.trim());
+      let id = '';
+      if (u.hostname.includes('youtube.com')) id = u.searchParams.get('v');
+      else if (u.hostname === 'youtu.be') id = u.pathname.slice(1);
+      return id ? `https://www.youtube.com/embed/${id}` : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function updateTimerDisplay() {
+    const h = String(Math.floor(timerSeconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    timerDisplay.textContent = `${h}:${m}:${s}`;
+  }
+
+  function startTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      updateTimerDisplay();
+      localStorage.setItem(getStorageKey('time'), timerSeconds);
+    }, 1000);
+    localStorage.setItem(getStorageKey('running'), 'true');
+  }
+
+  function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    localStorage.setItem(getStorageKey('running'), 'false');
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    timerSeconds = 0;
+    updateTimerDisplay();
+    localStorage.setItem(getStorageKey('time'), 0);
+  }
+
+  startTimerBtn.addEventListener('click', startTimer);
+  pauseTimerBtn.addEventListener('click', pauseTimer);
+  resetTimerBtn.addEventListener('click', resetTimer);
+
+  notesEl.addEventListener('input', () => {
+    localStorage.setItem(getStorageKey('notes'), notesEl.value);
+  });
+
+  loadVideoBtn.addEventListener('click', () => {
+    const url = videoURLInput.value.trim();
+    const embed = getEmbedURL(url);
+    if (embed) {
+      videoFrame.src = embed;
+      localStorage.setItem(getStorageKey('video'), url);
+    } else {
+      alert('Invalid YouTube URL.');
+    }
+  });
+
+  subjectSelect.addEventListener('change', () => {
+    loadSubjectData();
+  });
+
+  function loadSubjectData() {
+    // Notes
+    const notes = localStorage.getItem(getStorageKey('notes')) || '';
+    notesEl.value = notes;
+
+    // Video
+    const videoURL = localStorage.getItem(getStorageKey('video')) || '';
+    videoURLInput.value = videoURL;
+    videoFrame.src = getEmbedURL(videoURL);
+
+    // Timer
+    timerSeconds = parseInt(localStorage.getItem(getStorageKey('time')) || '0', 10);
+    updateTimerDisplay();
+    const isRunning = localStorage.getItem(getStorageKey('running')) === 'true';
+    if (isRunning) startTimer();
+    else pauseTimer();
+  }
+
+  focusToggle.addEventListener('change', () => {
+    const enabled = focusToggle.checked;
+    document.body.classList.toggle('focus-mode', enabled);
+    localStorage.setItem('focus_mode', enabled);
+  });
+
+  window.onload = () => {
+    const focus = localStorage.getItem('focus_mode') === 'true';
+    focusToggle.checked = focus;
+    document.body.classList.toggle('focus-mode', focus);
+    loadSubjectData();
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+import serial
+import time
+import bpy
+
+# Open serial connection to Arduino
+ser = serial.Serial('COM7', 9600, timeout=1)
+time.sleep(3)
+
+cube = bpy.context.selected_objects[0]
+
+# Optional: Set a base Z position
+base_z = cube.location.z
+
+try:
+    for x in range(500):
+        ser.write(b'CHECK OBSTACLE\n')  # Send command
+        line = ser.readline().decode().strip()  # Read response
+        
+        print(f"Arduino says: {line}")
+        
+        if line == "Obstacle detected!":
+            cube.location.z = base_z + 0.1  # Raise cube if obstacle
+        elif line == "No obstacle.":
+            cube.location.z = base_z       # Reset cube position
+        
+        bpy.ops.wm.redraw_timer(type='DRAW_WIN_SWAP', iterations=1)
+        time.sleep(0.1)
+
+finally:
+    ser.close()

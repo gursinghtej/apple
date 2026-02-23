@@ -1,0 +1,20 @@
+Make a Desktop Shortcut (Recommended)
+Step-by-Step:
+Right-click your Desktop → select New > Shortcut
+
+Paste this full command:
+
+perl
+Copy
+Edit
+"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" --app="file:///C:/Users/gurte/OneDrive/Desktop/Projects/[13]%20English%20Gamify/Learning_Tracker/L10.html"
+Click Next, name it:
+
+nginx
+Copy
+Edit
+English Gamify Tracker
+Click Finish.
+
+🟢 Double-click the shortcut to launch your local HTML page in a standalone Chrome window.
+

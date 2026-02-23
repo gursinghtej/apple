@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>✨ StudyFlow - Your Learning Journey</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --secondary: #6b7280;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --neutral: #e7e5e4;
+      --bg-primary: #f5f5f4;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --text-primary: #1f2937;
+      --text-secondary: #4b5563;
+      --border: #d4d4d8;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      min-height: 100vh;
+    }
+
+    .header {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2rem 0;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+
+    .video-card {
+      grid-column: 1 / -1;
+    }
+
+    .subject-selector {
+      margin-bottom: 1rem;
+    }
+
+    .subject-dropdown {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .subject-dropdown:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+
+    .input-group {
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+
+    .video-container {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-secondary);
+    }
+
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 12px;
+    }
+
+    .timer-section {
+      text-align: center;
+      padding: 1rem;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      margin-top: 1rem;
+    }
+
+    .timer-display {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .task-section {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .task-input {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .task-input input {
+      flex: 1;
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .task-item.completed {
+      opacity: 0.7;
+      text-decoration: line-through;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .logs-section {
+      max-height: 250px;
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .log-entry {
+      padding: 0.75rem;
+      border-left: 3px solid var(--primary);
+      margin-bottom: 0.75rem;
+      background: rgba(29, 78, 216, 0.05);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .log-date {
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-indicator {
+      text-align: center;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--neutral);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .stat-card {
+      text-align: center;
+      padding: 0.75rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-number {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+
+      .header h1 {
+        font-size: 1.75rem;
+      }
+
+      .header p {
+        font-size: 1rem;
+      }
+
+      .timer-display {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>✨ StudyFlow</h1>
+      <p>Your learning journey, simplified and organized</p>
+    </header>
+
+    <div class="card video-card">
+      <h2 class="card-title">Lecture</h2>
+      <div class="subject-selector">
+        <label for="subjectSelect">Choose Your Subject</label>
+        <select id="subjectSelect" class="subject-dropdown">
+          <option value="math" selected>🖥️ Operating System</option>
+          <option value="physics">⚡ Electrical Networks</option>
+          <option value="chemistry">🔋 Electronic Circuits</option>
+          <option value="history">📚 Signals & Systems</option>
+          <option value="history">🧮 Probability and Statistical Analysis</option>
+          <option value="history">🛸 Project</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="videoURL">YouTube Video URL</label>
+        <input type="text" id="videoURL" class="input-field" placeholder="https://www.youtube.com/watch?v=...">
+        <button id="loadVideoBtn" class="btn btn-primary">Load Video</button>
+      </div>
+
+      <div class="video-container">
+        <iframe id="videoFrame" class="video-frame" src="" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Lecture Notes</h2>
+      <div class="input-group">
+        <textarea id="notes" class="input-field" rows="8" placeholder="Write your notes here..."></textarea>
+      </div>
+      <div class="timer-section">
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-controls">
+          <button id="startTimerBtn" class="btn btn-success btn-small">Start</button>
+          <button id="pauseTimerBtn" class="btn btn-warning btn-small">Pause</button>
+          <button id="resetTimerBtn" class="btn btn-secondary btn-small">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Tasks & To-Do</h2>
+      <div class="task-input">
+        <input type="text" id="taskInput" class="input-field" placeholder="Add a task...">
+        <button id="addTaskBtn" class="btn btn-primary">Add</button>
+      </div>
+      <div class="task-section">
+        <ul id="taskList" class="task-list"></ul>
+      </div>
+      <div class="progress-indicator">
+        <div>Task Progress</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div id="progressText">0 of 0 completed</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Plan vs. Progress</h2>
+      <div class="input-group">
+        <label for="expectation">Today's Plan</label>
+        <textarea id="expectation" class="input-field" rows="4" placeholder="What do you plan to achieve today?"></textarea>
+      </div>
+      <div class="input-group">
+        <label for="actual">What You Did</label>
+        <textarea id="actual" class="input-field" rows="4" placeholder="What did you accomplish?"></textarea>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="totalSessions">0</div>
+          <div class="stat-label">Sessions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalTime">0h</div>
+          <div class="stat-label">Study Time</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Daily Logs</h2>
+      <div class="logs-section" id="dailyLogs"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentSubject = 'math';
+    let seconds = 0;
+    let interval = null;
+    let sessions = 0;
+    let totalStudyTime = 0;
+
+    const subjectSelect = document.getElementById('subjectSelect');
+    const videoURLInput = document.getElementById('videoURL');
+    const videoFrame = document.getElementById('videoFrame');
+    const notesEl = document.getElementById('notes');
+    const loadVideoBtn = document.getElementById('loadVideoBtn');
+    const startBtn = document.getElementById('startTimerBtn');
+    const pauseBtn = document.getElementById('pauseTimerBtn');
+    const resetBtn = document.getElementById('resetTimerBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const taskInput = document.getElementById('taskInput');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const taskList = document.getElementById('taskList');
+    const expectationEl = document.getElementById('expectation');
+    const actualEl = document.getElementById('actual');
+    const logsEl = document.getElementById('dailyLogs');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const totalSessionsEl = document.getElementById('totalSessions');
+    const totalTimeEl = document.getElementById('totalTime');
+
+    function getKey(suffix) {
+      return `studyflow_${currentSubject}_${suffix}`;
+    }
+
+    function getEmbedURL(url) {
+      try {
+        const u = new URL(url.trim());
+        let id = '';
+        if (u.hostname.includes('youtube.com')) id = u.searchParams.get('v');
+        else if (u.hostname === 'youtu.be') id = u.pathname.slice(1);
+        return id ? `https://www.youtube.com/embed/${id}` : '';
+      } catch { return ''; }
+    }
+
+    function formatTime(totalSeconds) {
+      const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSeconds % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    subjectSelect.addEventListener('change', () => {
+      currentSubject = subjectSelect.value;
+      loadData();
+    });
+
+    let studyData = {
+      math: { notes: '', video: '', expect: '', actual: '', time: 0, running: false, tasks: [], logs: [] },
+      physics: { notes: '', video: '', expect: '', actual: '', time: 0, running: false, tasks: [], logs: [] },
+      chemistry: { notes: '', video: '', expect: '', actual: '', time: 0, running: false, tasks: [], logs: [] },
+      history: { notes: '', video: '', expect: '', actual: '', time: 0, running: false, tasks: [], logs: [] }
+    };
+
+    function loadData() {
+      const data = studyData[currentSubject];
+      notesEl.value = data.notes;
+      videoURLInput.value = data.video;
+      videoFrame.src = getEmbedURL(data.video);
+      expectationEl.value = data.expect;
+      actualEl.value = data.actual;
+      seconds = data.time;
+      updateTimerDisplay();
+      loadTasks();
+      loadLogs();
+      updateStats();
+      if (data.running) startTimer();
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = formatTime(seconds);
+    }
+
+    function startTimer() {
+      if (interval) return;
+      interval = setInterval(() => {
+        seconds++;
+        updateTimerDisplay();
+        studyData[currentSubject].time = seconds;
+      }, 1000);
+      studyData[currentSubject].running = true;
+    }
+
+    function pauseTimer() {
+      clearInterval(interval);
+      interval = null;
+      studyData[currentSubject].running = false;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      seconds = 0;
+      updateTimerDisplay();
+      studyData[currentSubject].time = 0;
+    }
+
+    function loadTasks() {
+      const tasks = studyData[currentSubject].tasks;
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = `task-item ${task.done ? 'completed' : ''}`;
+        li.innerHTML = `
+          <span>${task.text}</span>
+          <div class="task-actions">
+            <button class="btn btn-small ${task.done ? 'btn-warning' : 'btn-success'}" onclick="toggleTask(${index})">
+              ${task.done ? 'Undo' : 'Done'}
+            </button>
+            <button class="btn btn-small btn-secondary" onclick="deleteTask(${index})">Delete</button>
+          </div>
+        `;
+        taskList.appendChild(li);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const tasks = studyData[currentSubject].tasks;
+      const completed = tasks.filter(t => t.done).length;
+      const total = tasks.length;
+      const percentage = total > 0 ? (completed / total) * 100 : 0;
+      progressFill.style.width = percentage + '%';
+      progressText.textContent = `${completed} of ${total} completed`;
+    }
+
+    window.toggleTask = function(index) {
+      const tasks = studyData[currentSubject].tasks;
+      tasks[index].done = !tasks[index].done;
+      loadTasks();
+    };
+
+    window.deleteTask = function(index) {
+      const tasks = studyData[currentSubject].tasks;
+      tasks.splice(index, 1);
+      loadTasks();
+    };
+
+    function saveLog() {
+      const logs = studyData[currentSubject].logs;
+      const now = new Date().toLocaleDateString();
+      const existingLog = logs.find(log => log.date === now);
+      const logData = {
+        date: now,
+        time: timerDisplay.textContent,
+        notes: notesEl.value.slice(0, 100) + (notesEl.value.length > 100 ? '...' : ''),
+        expect: expectationEl.value,
+        actual: actualEl.value
+      };
+      if (existingLog) {
+        Object.assign(existingLog, logData);
+      } else {
+        logs.push(logData);
+        sessions++;
+      }
+      loadLogs();
+      updateStats();
+    }
+
+    function loadLogs() {
+      const logs = studyData[currentSubject].logs;
+      logsEl.innerHTML = logs.slice(-5).reverse().map(log => `
+        <div class="log-entry">
+          <div class="log-date">${log.date}</div>
+          <div><strong>Time:</strong> ${log.time}</div>
+          <div><strong>Notes:</strong> ${log.notes}</div>
+          <div><strong>Achieved:</strong> ${log.actual}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateStats() {
+      totalStudyTime = Object.values(studyData).reduce((sum, subject) => sum + subject.time, 0);
+      const totalSessions = Object.values(studyData).reduce((sum, subject) => sum + subject.logs.length, 0);
+      totalSessionsEl.textContent = totalSessions;
+      totalTimeEl.textContent = Math.floor(totalStudyTime / 3600) + 'h';
+    }
+
+    loadVideoBtn.addEventListener('click', () => {
+      const url = videoURLInput.value;
+      videoFrame.src = getEmbedURL(url);
+      studyData[currentSubject].video = url;
+    });
+
+    addTaskBtn.addEventListener('click', () => {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      studyData[currentSubject].tasks.push({ text, done: false });
+      taskInput.value = '';
+      loadTasks();
+    });
+
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTaskBtn.click();
+    });
+
+    notesEl.addEventListener('input', () => {
+      studyData[currentSubject].notes = notesEl.value;
+    });
+
+    expectationEl.addEventListener('input', () => {
+      studyData[currentSubject].expect = expectationEl.value;
+    });
+
+    actualEl.addEventListener('input', () => {
+      studyData[currentSubject].actual = actualEl.value;
+      saveLog();
+    });
+
+    startBtn.addEventListener('click', startTimer);
+    pauseBtn.addEventListener('click', pauseTimer);
+    resetBtn.addEventListener('click', resetTimer);
+
+    loadData();
+  </script>
+</body>
+</html>

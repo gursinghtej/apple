@@ -1,0 +1,23 @@
+July 6, 2025
+
+12 Channels ESPNOW Wireless Transmitter Receiver using ESP32 | DIY |
+-(hash include electronics  - YOUTUBE CHANNEl)
+
+
+
+
+12 Channel ESPNOW Transmitter Receiver using esp32 board.
+Transmitter and receiver esp32 modules will communicate using ESPNOW protocol.
+we have total 12 channels using joysticks and push buttons.
+We will control servo motors and leds at receiver end.
+This transmitter-receiver can be used to control RC ROBOTS,RC Tanks, RC CARS etc.
+
+
+
+
+             https://www.youtube.com/watch?v=PeFdBvRe5WY
+
+
+
+
+

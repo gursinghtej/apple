@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Learning Tracker</title>
+<style>
+  /* Reset some default */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f5f7fa;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 700px;
+    width: 90%;
+    background: white;
+    margin: 40px 0;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    padding: 30px 40px;
+  }
+  h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 1rem;
+  }
+  label {
+    font-weight: 600;
+    color: #555;
+  }
+  textarea {
+    width: 100%;
+    min-height: 250px;
+    margin-top: 10px;
+    padding: 15px;
+    font-size: 1rem;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+  }
+  textarea:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+  .info {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 10px;
+    text-align: right;
+  }
+  button {
+    display: block;
+    margin: 20px auto 0 auto;
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background: #0056b3;
+  }
+  .clear-btn {
+    background: #dc3545;
+    margin-top: 10px;
+  }
+  .clear-btn:hover {
+    background: #a71d2a;
+  }
+  footer {
+    text-align: center;
+    color: #aaa;
+    margin-top: 40px;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Learning Tracker</h1>
+    <label for="notes">Last Lecture Notes / Summary:</label>
+    <textarea id="notes" placeholder="Write here what you learned or where you stopped..."></textarea>
+    <div class="info" id="charCount">0 / 5000 characters</div>
+    <button id="saveBtn">Save Notes</button>
+    <button id="clearBtn" class="clear-btn">Clear All Notes</button>
+    <footer>Notes saved locally in your browser</footer>
+  </div>
+
+<script>
+  const notesEl = document.getElementById('notes');
+  const saveBtn = document.getElementById('saveBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const charCount = document.getElementById('charCount');
+  const storageKey = 'learningTrackerNotes';
+
+  // Load saved notes on page load
+  window.onload = () => {
+    const savedNotes = localStorage.getItem(storageKey);
+    if (savedNotes) {
+      notesEl.value = savedNotes;
+      updateCharCount();
+    }
+  };
+
+  // Update character count
+  function updateCharCount() {
+    charCount.textContent = `${notesEl.value.length} / 5000 characters`;
+  }
+
+  // Save notes to localStorage
+  function saveNotes() {
+    localStorage.setItem(storageKey, notesEl.value);
+    alert('Notes saved successfully!');
+  }
+
+  // Clear notes and localStorage
+  function clearNotes() {
+    if (confirm('Are you sure you want to clear all your notes?')) {
+      notesEl.value = '';
+      localStorage.removeItem(storageKey);
+      updateCharCount();
+    }
+  }
+
+  // Event listeners
+  notesEl.addEventListener('input', () => {
+    if (notesEl.value.length > 5000) {
+      notesEl.value = notesEl.value.slice(0, 5000);
+    }
+    updateCharCount();
+  });
+
+  saveBtn.addEventListener('click', saveNotes);
+  clearBtn.addEventListener('click', clearNotes);
+</script>
+</body>
+</html>

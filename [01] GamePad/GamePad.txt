@@ -1,0 +1,19 @@
+Dependencies Required:-
+
+1. Link for Board reference:
+
+https://mcudude.github.io/MiniCore/package_MCUdude_MiniCore_index.json,https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+
+
+
+Libraries:
+
+2. ESP32 BLE Gamepad
+
+3. NimBLE Arduino
+
+
+
+
+
+

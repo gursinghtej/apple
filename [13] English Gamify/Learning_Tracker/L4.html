@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Study Tracker with Tasks & Logs</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 95%;
+      max-width: 1000px;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    h1, h2 { color: #0d6efd; text-align: center; }
+    label { font-weight: bold; color: #333; }
+    input, textarea, select, button {
+      font-size: 1rem;
+      padding: 10px;
+      border-radius: 6px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    input, textarea, select {
+      border: 2px solid #ccc;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #0d6efd;
+      outline: none;
+    }
+    button {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    button:hover {
+      background: #084bcc;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+    }
+    .flex-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .timer span {
+      font-weight: bold;
+      color: #0d6efd;
+    }
+    .task-list li {
+      list-style: none;
+      padding: 8px;
+      border: 1px solid #ccc;
+      margin: 5px 0;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .task-list li.done {
+      text-decoration: line-through;
+      background: #d4edda;
+    }
+    .logs {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Study Tracker</h1>
+
+    <label for="subjectSelect">Select Subject:</label>
+    <select id="subjectSelect">
+      <option value="math">Math</option>
+      <option value="physics">Physics</option>
+      <option value="chemistry">Chemistry</option>
+      <option value="history">History</option>
+    </select>
+
+    <label for="videoURL">YouTube Video URL:</label>
+    <input type="text" id="videoURL" placeholder="https://www.youtube.com/watch?v=...">
+    <button id="loadVideoBtn">Load Video</button>
+
+    <iframe id="videoFrame" src="" allowfullscreen></iframe>
+
+    <label for="notes">Lecture Notes:</label>
+    <textarea id="notes" placeholder="Write your notes here..."></textarea>
+
+    <div class="flex-row">
+      <div class="timer">
+        <span id="timerDisplay">00:00:00</span><br>
+        <button id="startTimerBtn">Start</button>
+        <button id="pauseTimerBtn">Pause</button>
+        <button id="resetTimerBtn">Reset</button>
+      </div>
+    </div>
+
+    <h2>Tasks & To-Do</h2>
+    <input type="text" id="taskInput" placeholder="Add new task..." />
+    <button id="addTaskBtn">Add Task</button>
+    <ul id="taskList" class="task-list"></ul>
+
+    <h2>Expectation vs Actual</h2>
+    <label for="expectation">What do you plan to achieve today?</label>
+    <textarea id="expectation" placeholder="e.g., Complete lecture 5, revise notes..."></textarea>
+    <label for="actual">What did you actually do?</label>
+    <textarea id="actual" placeholder="e.g., Watched lecture 5 but didn’t take notes..."></textarea>
+
+    <h2>Daily Logs</h2>
+    <div class="logs" id="dailyLogs"></div>
+  </div>
+
+<script>
+  const subjectSelect = document.getElementById('subjectSelect');
+  const videoURLInput = document.getElementById('videoURL');
+  const videoFrame = document.getElementById('videoFrame');
+  const notesEl = document.getElementById('notes');
+  const loadVideoBtn = document.getElementById('loadVideoBtn');
+
+  const startBtn = document.getElementById('startTimerBtn');
+  const pauseBtn = document.getElementById('pauseTimerBtn');
+  const resetBtn = document.getElementById('resetTimerBtn');
+  const timerDisplay = document.getElementById('timerDisplay');
+
+  const taskInput = document.getElementById('taskInput');
+  const addTaskBtn = document.getElementById('addTaskBtn');
+  const taskList = document.getElementById('taskList');
+
+  const expectationEl = document.getElementById('expectation');
+  const actualEl = document.getElementById('actual');
+  const logsEl = document.getElementById('dailyLogs');
+
+  function getKey(suffix) {
+    return `study_${subjectSelect.value}_${suffix}`;
+  }
+
+  function getEmbedURL(url) {
+    try {
+      const u = new URL(url.trim());
+      let id = '';
+      if (u.hostname.includes('youtube.com')) id = u.searchParams.get('v');
+      else if (u.hostname === 'youtu.be') id = u.pathname.slice(1);
+      return id ? `https://www.youtube.com/embed/${id}` : '';
+    } catch { return ''; }
+  }
+
+  function loadData() {
+    notesEl.value = localStorage.getItem(getKey('notes')) || '';
+    videoURLInput.value = localStorage.getItem(getKey('video')) || '';
+    videoFrame.src = getEmbedURL(videoURLInput.value);
+    expectationEl.value = localStorage.getItem(getKey('expect')) || '';
+    actualEl.value = localStorage.getItem(getKey('actual')) || '';
+    loadTasks();
+    loadLogs();
+
+    // Timer
+    seconds = parseInt(localStorage.getItem(getKey('time')) || '0');
+    updateTimerDisplay();
+    if (localStorage.getItem(getKey('running')) === 'true') startTimer();
+  }
+
+  let seconds = 0;
+  let interval = null;
+
+  function updateTimerDisplay() {
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    timerDisplay.textContent = `${h}:${m}:${s}`;
+  }
+
+  function startTimer() {
+    if (interval) return;
+    interval = setInterval(() => {
+      seconds++;
+      updateTimerDisplay();
+      localStorage.setItem(getKey('time'), seconds);
+    }, 1000);
+    localStorage.setItem(getKey('running'), 'true');
+  }
+
+  function pauseTimer() {
+    clearInterval(interval);
+    interval = null;
+    localStorage.setItem(getKey('running'), 'false');
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    seconds = 0;
+    updateTimerDisplay();
+    localStorage.setItem(getKey('time'), 0);
+  }
+
+  function saveLog() {
+    const logs = JSON.parse(localStorage.getItem(getKey('logs')) || '[]');
+    const now = new Date().toLocaleDateString();
+    logs.push({
+      date: now,
+      time: timerDisplay.textContent,
+      notes: notesEl.value.slice(0, 100),
+      expect: expectationEl.value,
+      actual: actualEl.value
+    });
+    localStorage.setItem(getKey('logs'), JSON.stringify(logs));
+    loadLogs();
+  }
+
+  function loadLogs() {
+    const logs = JSON.parse(localStorage.getItem(getKey('logs')) || '[]');
+    logsEl.innerHTML = logs.map(log =>
+      `<div><b>${log.date}</b><br>🕒 ${log.time}<br>📌 Notes: ${log.notes}<br>✅ Did: ${log.actual}</div><hr>`
+    ).reverse().join('');
+  }
+
+  function loadTasks() {
+    const tasks = JSON.parse(localStorage.getItem(getKey('tasks')) || '[]');
+    taskList.innerHTML = '';
+    tasks.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = t.done ? 'done' : '';
+      li.innerHTML = `
+        <span>${t.text}</span>
+        <div>
+          <button onclick="toggleTask(${i})">${t.done ? 'Undo' : 'Done'}</button>
+          <button onclick="deleteTask(${i})">🗑</button>
+        </div>
+      `;
+      taskList.appendChild(li);
+    });
+  }
+
+  window.toggleTask = function(i) {
+    const tasks = JSON.parse(localStorage.getItem(getKey('tasks')) || '[]');
+    tasks[i].done = !tasks[i].done;
+    localStorage.setItem(getKey('tasks'), JSON.stringify(tasks));
+    loadTasks();
+  }
+
+  window.deleteTask = function(i) {
+    const tasks = JSON.parse(localStorage.getItem(getKey('tasks')) || '[]');
+    tasks.splice(i, 1);
+    localStorage.setItem(getKey('tasks'), JSON.stringify(tasks));
+    loadTasks();
+  }
+
+  addTaskBtn.onclick = () => {
+    const txt = taskInput.value.trim();
+    if (!txt) return;
+    const tasks = JSON.parse(localStorage.getItem(getKey('tasks')) || '[]');
+    tasks.push({ text: txt, done: false });
+    localStorage.setItem(getKey('tasks'), JSON.stringify(tasks));
+    taskInput.value = '';
+    loadTasks();
+  };
+
+  notesEl.oninput = () => localStorage.setItem(getKey('notes'), notesEl.value);
+  expectationEl.oninput = () => localStorage.setItem(getKey('expect'), expectationEl.value);
+  actualEl.oninput = () => {
+    localStorage.setItem(getKey('actual'), actualEl.value);
+    saveLog();
+  };
+
+  subjectSelect.onchange = loadData;
+  loadVideoBtn.onclick = () => {
+    const url = videoURLInput.value;
+    videoFrame.src = getEmbedURL(url);
+    localStorage.setItem(getKey('video'), url);
+  };
+
+  startBtn.onclick = startTimer;
+  pauseBtn.onclick = pauseTimer;
+  resetBtn.onclick = resetTimer;
+
+  window.onload = loadData;
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!--     
+     
+WORKING GOOD
+
+
+-->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Study Helper + YouTube Lecture</title>
+  <style>
+    /* Same styles as before... */
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 95%;
+      max-width: 900px;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    h1 { text-align: center; color: #0d6efd; }
+    label { font-weight: bold; color: #333; }
+    input, textarea, button {
+      font-size: 1rem;
+      padding: 10px;
+      border-radius: 6px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    input, textarea {
+      border: 2px solid #ccc;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #0d6efd;
+    }
+    button {
+      background: #0d6efd;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #084bcc;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+    }
+    .flex-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .timer span {
+      font-weight: bold;
+      color: #0d6efd;
+    }
+    .focus-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .focus-toggle input {
+      transform: scale(1.2);
+    }
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #888;
+    }
+    body.focus-mode {
+      background: #111;
+      color: #eee;
+    }
+    body.focus-mode .container {
+      background: #1e1e1e;
+    }
+    body.focus-mode input, body.focus-mode textarea {
+      background: #121212;
+      color: #eee;
+      border-color: #444;
+    }
+    body.focus-mode button {
+      background: #0d6efd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Study Helper + YouTube</h1>
+
+    <label for="videoURL">YouTube Video URL:</label>
+    <input type="text" id="videoURL" placeholder="https://www.youtube.com/watch?v=VIDEO_ID">
+    <button id="loadVideoBtn">Load Video</button>
+
+    <iframe id="videoFrame" src="" allowfullscreen></iframe>
+
+    <label for="notes">Lecture Notes:</label>
+    <textarea id="notes" placeholder="Take notes here..."></textarea>
+
+    <div class="flex-row">
+      <div class="timer">
+        <span id="timerDisplay">00:00:00</span>
+        <button id="startTimerBtn">Start</button>
+        <button id="pauseTimerBtn">Pause</button>
+        <button id="resetTimerBtn">Reset</button>
+      </div>
+      <label class="focus-toggle">
+        <input type="checkbox" id="focusModeToggle" />
+        Focus Mode
+      </label>
+    </div>
+  </div>
+  <footer>Notes, video, and time saved locally. You’re all set!</footer>
+
+<script>
+  // Elements
+  const videoURLInput = document.getElementById('videoURL');
+  const loadVideoBtn = document.getElementById('loadVideoBtn');
+  const videoFrame = document.getElementById('videoFrame');
+  const notesEl = document.getElementById('notes');
+
+  const startTimerBtn = document.getElementById('startTimerBtn');
+  const pauseTimerBtn = document.getElementById('pauseTimerBtn');
+  const resetTimerBtn = document.getElementById('resetTimerBtn');
+  const timerDisplay = document.getElementById('timerDisplay');
+
+  const focusToggle = document.getElementById('focusModeToggle');
+
+  // Keys
+  const STORAGE_KEYS = {
+    video: 'yt_video_url',
+    notes: 'lecture_notes',
+    time: 'study_time',
+    running: 'study_running',
+    focus: 'focus_mode'
+  };
+
+  // --- Notes ---
+  notesEl.addEventListener('input', () => {
+    localStorage.setItem(STORAGE_KEYS.notes, notesEl.value);
+  });
+
+  // --- YouTube ---
+  function getEmbedURL(url) {
+    try {
+      const u = new URL(url.trim());
+      let id = '';
+      if (u.hostname.includes('youtube.com')) {
+        id = u.searchParams.get('v');
+      } else if (u.hostname === 'youtu.be') {
+        id = u.pathname.slice(1);
+      }
+      return id ? `https://www.youtube.com/embed/${id}` : '';
+    } catch {
+      return '';
+    }
+  }
+
+  loadVideoBtn.addEventListener('click', () => {
+    const url = videoURLInput.value;
+    const embed = getEmbedURL(url);
+    if (embed) {
+      videoFrame.src = embed;
+      localStorage.setItem(STORAGE_KEYS.video, url);
+    } else {
+      alert('Invalid YouTube URL.');
+    }
+  });
+
+  // --- Timer ---
+  let seconds = 0;
+  let interval = null;
+
+  function updateTimerDisplay() {
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    timerDisplay.textContent = `${h}:${m}:${s}`;
+  }
+
+  function startTimer() {
+    if (interval) return;
+    interval = setInterval(() => {
+      seconds++;
+      updateTimerDisplay();
+      localStorage.setItem(STORAGE_KEYS.time, seconds);
+    }, 1000);
+    localStorage.setItem(STORAGE_KEYS.running, 'true');
+  }
+
+  function pauseTimer() {
+    clearInterval(interval);
+    interval = null;
+    localStorage.setItem(STORAGE_KEYS.running, 'false');
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    seconds = 0;
+    updateTimerDisplay();
+    localStorage.setItem(STORAGE_KEYS.time, 0);
+  }
+
+  startTimerBtn.addEventListener('click', startTimer);
+  pauseTimerBtn.addEventListener('click', pauseTimer);
+  resetTimerBtn.addEventListener('click', resetTimer);
+
+  // --- Focus Mode ---
+  focusToggle.addEventListener('change', () => {
+    const enabled = focusToggle.checked;
+    document.body.classList.toggle('focus-mode', enabled);
+    localStorage.setItem(STORAGE_KEYS.focus, enabled);
+  });
+
+  // --- Restore State ---
+  window.onload = () => {
+    // Notes
+    const savedNotes = localStorage.getItem(STORAGE_KEYS.notes);
+    if (savedNotes) notesEl.value = savedNotes;
+
+    // Video
+    const savedURL = localStorage.getItem(STORAGE_KEYS.video);
+    if (savedURL) {
+      videoURLInput.value = savedURL;
+      videoFrame.src = getEmbedURL(savedURL);
+    }
+
+    // Timer
+    const savedSeconds = parseInt(localStorage.getItem(STORAGE_KEYS.time) || '0', 10);
+    const wasRunning = localStorage.getItem(STORAGE_KEYS.running) === 'true';
+    seconds = savedSeconds;
+    updateTimerDisplay();
+    if (wasRunning) startTimer();
+
+    // Focus
+    const isFocus = localStorage.getItem(STORAGE_KEYS.focus) === 'true';
+    focusToggle.checked = isFocus;
+    document.body.classList.toggle('focus-mode', isFocus);
+  };
+</script>
+</body>
+</html>

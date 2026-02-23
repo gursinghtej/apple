@@ -1,0 +1,6 @@
+i compiled using this--
+
+ gcc hello.c -o hello.exe
+
+
+

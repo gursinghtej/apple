@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IELTS Speaking Coach</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e3f2fd, #bbdefb);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      color: #333;
+    }
+    header {
+      background-color: #1e88e5;
+      color: white;
+      padding: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    main {
+      padding: 2rem;
+      max-width: 700px;
+      margin: auto;
+    }
+    .prompt-box {
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .section {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #555;
+    }
+    button {
+      background: #1e88e5;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    button:hover {
+      background: #1565c0;
+    }
+    .scoreboard {
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    .feedback {
+      margin-top: 1rem;
+      background: #fff;
+      padding: 1rem;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .tip {
+      margin-top: 1rem;
+      font-style: italic;
+      color: #444;
+      background: #fff3e0;
+      padding: 0.8rem;
+      border-radius: 6px;
+      box-shadow: 0 0 3px rgba(0,0,0,0.1);
+    }
+    .progress-container {
+      height: 20px;
+      background: #ddd;
+      border-radius: 10px;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #43a047;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎙️ IELTS Speaking Coach</h1>
+  <p>Fluency • Feedback • Band-Winning Habits</p>
+</header>
+
+<main>
+  <div class="prompt-box">
+    <div class="section" id="section">[Part 1]</div>
+    <div id="prompt">Click Start to receive your speaking question</div>
+  </div>
+
+  <button onclick="startSession()">🎤 Start Speaking</button>
+
+  <div class="feedback" id="result">Your response will appear here.</div>
+  <div class="feedback" id="aiFeedback"></div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="scoreboard" id="score">Score: 0</div>
+  <div class="scoreboard" id="level">Level: 1</div>
+  <div class="scoreboard" id="streak">Streak: 0 🔥</div>
+
+  <div class="tip" id="ieltsTip">💡 Tip: Extend every answer. Give reasons and examples!</div>
+</main>
+
+<script>
+  const prompts = [
+    { section: "Part 1", text: "Do you enjoy your work or studies?" },
+    { section: "Part 1", text: "What do you like to do in your free time?" },
+    { section: "Part 2", text: "Describe a person you admire. You should say who they are, what they do, and why you admire them." },
+    { section: "Part 2", text: "Describe a memorable journey you took." },
+    { section: "Part 3", text: "Why do some people prefer living in cities while others prefer rural areas?" },
+    { section: "Part 3", text: "Do you think technology will replace teachers in the future?" }
+  ];
+
+  const tips = [
+    "💬 Use fillers like 'Well, I think...' to sound natural.",
+    "🧠 Paraphrase the question in your answer.",
+    "🎯 Aim to speak for at least 30 seconds per answer.",
+    "📚 Use a variety of vocabulary — not just common words.",
+    "🔁 Repeat phrases like: 'There are a couple of reasons…'",
+    "🤖 If you make a mistake, correct yourself naturally.",
+    "🎓 Use linking words like 'Firstly', 'In contrast', 'Therefore'."
+  ];
+
+  let score = parseInt(localStorage.getItem('score')) || 0;
+  let level = parseInt(localStorage.getItem('level')) || 1;
+  let streak = parseInt(localStorage.getItem('streak')) || 0;
+  let lastPlayed = localStorage.getItem('lastPlayed') || "";
+
+  document.getElementById('score').textContent = `Score: ${score}`;
+  document.getElementById('level').textContent = `Level: ${level}`;
+  document.getElementById('streak').textContent = `Streak: ${streak} 🔥`;
+
+  function startSession() {
+    const item = prompts[Math.floor(Math.random() * prompts.length)];
+    document.getElementById('prompt').textContent = item.text;
+    document.getElementById('section').textContent = `[${item.section}]`;
+    speakNow();
+  }
+
+  function speakNow() {
+    if (!('webkitSpeechRecognition' in window)) {
+      alert("Speech Recognition not supported in this browser.");
+      return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+    document.getElementById('result').textContent = "🎧 Listening...";
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      document.getElementById('result').innerHTML = `<strong>You said:</strong> ${transcript}`;
+      processResponse(transcript);
+    };
+
+    recognition.onerror = (event) => {
+      document.getElementById('result').textContent = "Error: " + event.error;
+    };
+  }
+
+  function processResponse(text) {
+    const words = text.trim().split(/\s+/);
+    const wordCount = words.length;
+    const uniqueWords = new Set(words.map(w => w.toLowerCase())).size;
+
+    let feedback = "You're doing well!";
+    let points = wordCount + Math.floor(uniqueWords / 2);
+
+    if (wordCount < 10) {
+      feedback = "Try to extend your answer more.";
+    } else if (wordCount > 30) {
+      feedback = "Great fluency! You're showing Band 7+ level effort!";
+      points += 10;
+    }
+
+    score += points;
+    localStorage.setItem('score', score);
+    document.getElementById('score').textContent = `Score: ${score}`;
+    document.getElementById('aiFeedback').textContent = feedback;
+
+    updateLevel();
+    updateProgress();
+    updateStreak();
+
+    const tip = tips[Math.floor(Math.random() * tips.length)];
+    document.getElementById('ieltsTip').textContent = tip;
+  }
+
+  function updateLevel() {
+    const newLevel = Math.floor(score / 100) + 1;
+    if (newLevel > level) {
+      level = newLevel;
+      document.getElementById('level').textContent = `Level: ${level}`;
+      localStorage.setItem('level', level);
+    }
+  }
+
+  function updateProgress() {
+    const percent = (score % 100);
+    document.getElementById('progressBar').style.width = percent + '%';
+  }
+
+  function updateStreak() {
+    const today = new Date().toDateString();
+    if (lastPlayed !== today) {
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      if (lastPlayed === yesterday) {
+        streak += 1;
+      } else {
+        streak = 1;
+      }
+      localStorage.setItem('streak', streak);
+      localStorage.setItem('lastPlayed', today);
+      document.getElementById('streak').textContent = `Streak: ${streak} 🔥`;
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+dimension max - 30cm x 20cm x 30cm - l x b x h     -> excluding dimension gripper    but includes tires
+
+
+
+
+no readymade gripping mechanism   but  readymade gear assemblies
+
+
+
+
+
+
+
+they will test Bot's Agility , Control and Task Execution .  - presion based  tests 
+
+
+
+
+
+
+
+Block - 12 x 12 x 12 cm
+
+
+cylindrical - diameter 10cm & height 10cm
+
+
+
+
+incline at 22.5 degree - peak height 36 cm
+
+
+
+
+
+
+
+Tunnel ====  inner width - 40cm  height - 35cm 
+
+
+
+
+Bridge - each strip 10cm wide    and gap 10 cm
+
+
+
+
+will need Suspension 
+
+
+
+
+
+need -- 
+  	Raw climbing torque and stability 
+	
+
+	test balance and precise alignment
+
+	bot's suspension to handle the unstable surfaces
+
+	
+
+
+
+
+
+
+
+
+
